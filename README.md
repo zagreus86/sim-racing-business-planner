@@ -2,31 +2,29 @@
 
 Just a GPT coded (I'm lazy, man) simple, browser-based calculator and planning tool for a small sim racing business.
 
-#Features
+## Features
 
-Estimate operating expenses and monthly costs
+- Estimate operating expenses and monthly costs
 
-Calculate potential revenue and profit
+- Calculate potential revenue and profit
 
-Adjust pricing and operating assumptions
+- Adjust pricing and operating assumptions
 
-Explore different business scenarios
+- Explore different business scenarios
 
-Track estimated profitability
+- Track estimated profitability
 
-#Usage
+## Usage
 
-Download or clone this repository.
+- Open the HTML file in your browser.
 
-Open the HTML file in your browser.
+- Adjust the values to match your business setup.
 
-Adjust the values to match your business setup.
+- Review the calculated estimates.
 
-Review the calculated estimates.
+- No installation or additional software required.
 
-No installation or additional software required.
-
-#License
+## License
 
 This project is licensed under the MIT License. See LICENSE for details.
 
