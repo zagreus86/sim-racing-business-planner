@@ -1,0 +1,387 @@
+<!--This is GPT code man, got tired of manual coding-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim Racing Business Planner</title>
+
+<style>
+:root {
+  --bg:#151a1d;
+  --panel:#222a2e;
+  --input:#151d20;
+  --text:#edf2ed;
+  --muted:#a5b1a9;
+  --green:#9bd6a5;
+  --border:#39463e;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;padding:20px;
+  background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+.container {max-width:850px;margin:auto}
+h1 {font-size:25px;margin-bottom:5px}
+h2 {font-size:17px;color:var(--green)}
+p,.muted {color:var(--muted);font-size:13px}
+.panel {
+  background:var(--panel);
+  padding:18px;border-radius:12px;
+  margin:16px 0;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+label {
+  display:block;font-size:13px;
+  color:var(--muted);margin-bottom:6px;
+}
+input {
+  width:100%;padding:11px;
+  border-radius:7px;
+  background:var(--input);
+  border:1px solid var(--border);
+  color:white;font-size:16px;
+}
+.result {
+  background:#303b36;padding:14px;
+  border-radius:9px;
+}
+.result small {color:var(--muted)}
+.result strong {
+  display:block;font-size:21px;
+  margin-top:7px;overflow-wrap:anywhere;
+}
+.green {color:var(--green)}
+button {
+  border:0;border-radius:7px;
+  padding:11px 15px;
+  background:var(--green);
+  color:#142018;font-weight:bold;
+  cursor:pointer;
+}
+button.secondary {
+  background:#39443e;color:white;
+}
+.scenario {
+  display:flex;gap:8px;flex-wrap:wrap;
+  margin-bottom:15px;
+}
+table {width:100%;border-collapse:collapse}
+td,th {
+  padding:10px 5px;
+  text-align:right;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+td:first-child,th:first-child {text-align:left}
+@media(max-width:480px) {
+  .grid {grid-template-columns:1fr}
+  body {padding:12px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🏁 Sim Racing Business Planner</h1>
+<p>Revenue projections, rig capacity and investment recovery.</p>
+
+<div class="panel">
+  <h2>1. Business Setup</h2>
+  <div class="grid">
+    <div>
+      <label>30-minute price (PHP)</label>
+      <input id="price30" type="number" value="80" min="0">
+    </div>
+    <div>
+      <label>1-hour price (PHP)</label>
+      <input id="price60" type="number" value="140" min="0">
+    </div>
+    <div>
+      <label>Operating hours/day</label>
+      <input id="hours" type="number" value="8" min="0">
+    </div>
+    <div>
+      <label>Operating days/month</label>
+      <input id="days" type="number" value="25" min="0" max="31">
+    </div>
+    <div>
+      <label>Daily electricity (PHP)</label>
+      <input id="electricity" type="number" value="55" min="0">
+    </div>
+    <div>
+      <label>Other monthly expenses (PHP)</label>
+      <input id="expenses" type="number" value="300" min="0">
+    </div>
+    <div>
+      <label>Initial investment (PHP)</label>
+      <input id="investment" type="number" value="60000" min="0">
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+<h2>2. Expected Daily Activity</h2>
+<p>Estimate the average number of customers and bookings per day.</p>
+
+  <div class="grid">
+    <div>
+      <label>Visitors per day</label>
+      <input id="visitors" type="number" value="5" min="0">
+    </div>
+    <div>
+      <label>30-minute bookings per day</label>
+      <input id="book30" type="number" value="4" min="0">
+    </div>
+    <div>
+      <label>1-hour bookings per day</label>
+      <input id="book60" type="number" value="2" min="0">
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+<h2>3. Monthly Projection</h2>
+  <div class="grid">
+    <div class="result">
+      <small>Estimated Visitors</small>
+      <strong id="outVisitors">0</strong>
+    </div>
+    <div class="result">
+      <small>Equivalent Sessions</small>
+      <strong id="outSessions">0</strong>
+    </div>
+    <div class="result">
+      <small>Daily Rig Hours</small>
+      <strong id="outHours">0</strong>
+    </div>
+    <div class="result">
+      <small>Rig Utilization</small>
+      <strong id="outUtil">0%</strong>
+    </div>
+    <div class="result">
+      <small>Daily Gross Revenue</small>
+      <strong id="outDaily">₱0</strong>
+    </div>
+    <div class="result">
+      <small>Monthly Gross Revenue</small>
+      <strong id="outRevenue">₱0</strong>
+    </div>
+    <div class="result">
+      <small>Monthly Expenses</small>
+      <strong id="outExpenses">₱0</strong>
+    </div>
+    <div class="result">
+      <small>Monthly Operating Profit</small>
+      <strong class="green" id="outProfit">₱0</strong>
+    </div>
+  </div>
+<p id="capacity"></p>
+</div>
+
+<div class="panel">
+  <h2>4. Investment Recovery</h2>
+  <div class="grid">
+    <div class="result">
+      <small>Initial Investment</small>
+      <strong id="outInvestment">₱0</strong>
+    </div>
+    <div class="result">
+      <small>Estimated Payback</small>
+      <strong id="outPayback">N/A</strong>
+    </div>
+  </div>
+<p>Payback is calculated using projected monthly operating profit, excluding taxes, financing and owner compensation.</p>
+</div>
+
+
+<div class="panel">
+  <h2>5. Scenario Comparison</h2>
+  <p>Compare different daily customer volumes using your current booking mix.</p>
+  <div class="scenario">
+    <button onclick="scenario(2)">Quiet: 2</button>
+    <button onclick="scenario(5)">Normal: 5</button>
+    <button onclick="scenario(8)">Busy: 8</button>
+    <button class="secondary" onclick="resetVisitors()">Reset</button>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Scenario</th>
+        <th>Visitors/day</th>
+        <th>Revenue/month</th>
+        <th>Profit/month</th>
+      </tr>
+    </thead>
+    <tbody id="scenarioRows"></tbody>
+  </table>
+</div>
+
+<p>Projection tool only. Actual business records should remain in Excel.</p>
+<p>Copyright (c) 2026 Orion John</p>
+
+</div>
+
+<script>
+const ids = [
+"price30","price60","hours","days",
+"electricity","expenses","investment",
+"visitors","book30","book60"
+];
+
+const get = id => Math.max(0,
+  Number(document.getElementById(id).value) || 0
+);
+
+const money = n => "₱" + n.toLocaleString("en-PH",{
+  maximumFractionDigits:2
+});
+
+function calculate(){
+ const p30=get("price30");
+ const p60=get("price60");
+ const hours=get("hours");
+ const days=get("days");
+ const electricity=get("electricity");
+ const expenses=get("expenses");
+ const investment=get("investment");
+ const visitors=get("visitors");
+ const b30=get("book30");
+ const b60=get("book60");
+
+ const sessionsPerVisitor=b30+(b60*2);
+ const rigHoursPerVisitor=(b30*.5)+b60;
+const dailySessions = b30 + (b60 * 2);
+const dailyHours = (b30 * 0.5) + b60;
+
+const dailyRevenue = (b30 * p30) + (b60 * p60);
+const monthlyRevenue = dailyRevenue * days;
+const monthlyExpenses = (electricity * days) + expenses;
+const profit = monthlyRevenue - monthlyExpenses;
+
+const utilization = hours > 0 ? (dailyHours / hours) * 100 : 0;
+ const capacity=hours*2;
+
+ document.getElementById("outVisitors").textContent=
+  (visitors*days).toLocaleString("en-PH",{maximumFractionDigits:1});
+
+ document.getElementById("outSessions").textContent=
+  (dailySessions*days).toLocaleString("en-PH",{maximumFractionDigits:1});
+
+ document.getElementById("outHours").textContent=
+  dailyHours.toFixed(2)+" hrs";
+
+ document.getElementById("outUtil").textContent=
+  utilization.toFixed(1)+"%";
+
+ document.getElementById("outDaily").textContent=
+  money(dailyRevenue);
+
+ document.getElementById("outRevenue").textContent=
+  money(monthlyRevenue);
+
+ document.getElementById("outExpenses").textContent=
+  money(monthlyExpenses);
+
+ const profitElement=document.getElementById("outProfit");
+ profitElement.textContent=money(profit);
+ profitElement.style.color=profit>=0?"#9bd6a5":"#ff8888";
+
+ document.getElementById("outInvestment").textContent=
+  money(investment);
+
+ document.getElementById("outPayback").textContent=
+  profit>0 && investment>0
+   ? (investment/profit).toFixed(1)+" months"
+   : "N/A";
+
+ document.getElementById("capacity").textContent=
+  "Daily capacity: "+capacity+" equivalent sessions. "+
+  (utilization>100
+   ? "Warning: projected demand exceeds rig capacity."
+   : "Projected demand is within rig capacity.");
+
+ renderScenarios();
+}
+
+function scenario(count){
+ document.getElementById("visitors").value=count;
+ calculate();
+}
+
+function resetVisitors(){
+ document.getElementById("visitors").value=5;
+ calculate();
+}
+
+
+function renderScenarios(){
+ const rows = document.getElementById("scenarioRows");
+
+ const days = get("days");
+ const baseVisitors = get("visitors");
+ const dailyRevenue =
+   (get("book30") * get("price30")) +
+   (get("book60") * get("price60"));
+
+ const monthlyExpenses =
+   (get("electricity") * days) + get("expenses");
+
+ rows.innerHTML = "";
+
+ const scenarios = [
+  { name: "Quiet", visitors: 2 },
+  { name: "Normal", visitors: 5 },
+  { name: "Busy", visitors: 8 }
+ ];
+
+ scenarios.forEach(item => {
+  // Scale revenue according to visitor volume
+  const scale = baseVisitors > 0
+    ? item.visitors / baseVisitors
+    : 0;
+
+  const revenue = dailyRevenue * scale * days;
+  const profit = revenue - monthlyExpenses;
+
+  const tr = document.createElement("tr");
+
+  const values = [
+   item.name,
+   item.visitors,
+   money(revenue),
+   money(profit)
+  ];
+
+  values.forEach((value, index) => {
+   const td = document.createElement("td");
+   td.textContent = value;
+
+   if(index === 3){
+    td.style.color = profit >= 0
+      ? "#9bd6a5"
+      : "#ff8888";
+   }
+
+   tr.appendChild(td);
+  });
+
+  rows.appendChild(tr);
+ });
+}
+
+ids.forEach(id=>{
+ document.getElementById(id).addEventListener("input",calculate);
+});
+
+calculate();
+</script>
+</body>
+</html>
