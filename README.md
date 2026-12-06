@@ -16,7 +16,7 @@ Just a GPT coded (I'm lazy, man) simple, browser-based calculator and planning t
 
 ## Usage
 
-- Open the HTML file in your browser.
+- Click this [index.html](https://zagreus86.github.io/sim-racing-business-planner/) in your browser.
 
 - Adjust the values to match your business setup.
 
