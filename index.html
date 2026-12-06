@@ -79,6 +79,15 @@ td,th {
   border-bottom:1px solid var(--border);
   font-size:13px;
 }
+.table-wrap {
+  width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+.table-wrap table {
+  min-width:520px;
+}
 td:first-child,th:first-child {text-align:left}
 @media(max-width:480px) {
   .grid {grid-template-columns:1fr}
@@ -211,17 +220,19 @@ td:first-child,th:first-child {text-align:left}
     <button onclick="scenario(8)">Busy: 8</button>
     <button class="secondary" onclick="resetVisitors()">Reset</button>
   </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Scenario</th>
-        <th>Visitors/day</th>
-        <th>Revenue/month</th>
-        <th>Profit/month</th>
-      </tr>
-    </thead>
-    <tbody id="scenarioRows"></tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Scenario</th>
+          <th>Visitors/day</th>
+          <th>Revenue/month</th>
+          <th>Profit/month</th>
+        </tr>
+      </thead>
+      <tbody id="scenarioRows"></tbody>
+    </table>
+  </div>
 </div>
 
 <p>Projection tool only. Actual business records should remain in Excel.</p>
