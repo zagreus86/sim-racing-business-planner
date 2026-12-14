@@ -6,393 +6,475 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sim Racing Business Planner</title>
-
+<script>
+/* Set the theme before the page paints, so it never flashes the wrong colors */
+(function(){
+  var t;
+  try { t = localStorage.getItem("srp-theme"); } catch(e) {}
+  if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <style>
-:root {
-  --bg:#151a1d;
-  --panel:#222a2e;
-  --input:#151d20;
-  --text:#edf2ed;
-  --muted:#a5b1a9;
-  --green:#9bd6a5;
-  --border:#39463e;
+@property --t{syntax:"<color>";inherits:true;initial-value:#888}
+@property --accent{syntax:"<color>";inherits:true;initial-value:#888}
+@property --accent2{syntax:"<color>";inherits:true;initial-value:#888}
+@property --on-accent{syntax:"<color>";inherits:true;initial-value:#888}
+@property --band{syntax:"<color>";inherits:true;initial-value:#888}
+@property --band-text{syntax:"<color>";inherits:true;initial-value:#888}
+@property --hero{syntax:"<color>";inherits:true;initial-value:#888}
+@property --bg0{syntax:"<color>";inherits:true;initial-value:#888}
+@property --card0{syntax:"<color>";inherits:true;initial-value:#888}
+@property --soft0{syntax:"<color>";inherits:true;initial-value:#888}
+@property --line0{syntax:"<color>";inherits:true;initial-value:#888}
+@property --text{syntax:"<color>";inherits:true;initial-value:#888}
+@property --muted{syntax:"<color>";inherits:true;initial-value:#888}
+@property --warn{syntax:"<color>";inherits:true;initial-value:#888}
+:root{
+  --t:#77706a; --accent:#c8101c; --accent2:#c8101c; --on-accent:#fff;
+  --band:#111112; --band-text:#fff; --hero:#111112;
+  --bg0:#f6f5f3; --card0:#fff; --soft0:#fff; --line0:#dddbd8;
+  --text:#111112; --muted:#57555a; --warn:#a86400;
+  color-scheme:light;
 }
-* {box-sizing:border-box}
-body {
-  margin:0;padding:20px;
-  background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;
+:root[data-theme="dark"]{
+  --bg0:#08080a; --card0:#141416; --soft0:#1c1c1f; --line0:#2b2b2f;
+  --text:#f3f2f0; --muted:#aaa7a6; --warn:#e8a33d;
+  color-scheme:dark;
 }
-.container {max-width:850px;margin:auto}
-h1 {font-size:25px;margin-bottom:5px}
-h2 {font-size:17px;color:var(--green)}
-p,.muted {color:var(--muted);font-size:13px}
-.panel {
-  background:var(--panel);
-  padding:18px;border-radius:12px;
-  margin:16px 0;
+/* Every surface is tinted with the team color */
+:root,:root[data-theme="dark"]{
+  --bg:color-mix(in srgb,var(--t) 13%,var(--bg0));
+  --card:color-mix(in srgb,var(--t) 4%,var(--card0));
+  --soft:color-mix(in srgb,var(--t) 10%,var(--soft0));
+  --line:color-mix(in srgb,var(--t) 28%,var(--line0));
+  --tint:color-mix(in srgb,var(--accent) 25%,transparent);
 }
-.grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-label {
-  display:block;font-size:13px;
-  color:var(--muted);margin-bottom:6px;
-}
-input {
-  width:100%;padding:11px;
-  border-radius:7px;
-  background:var(--input);
-  border:1px solid var(--border);
-  color:white;font-size:16px;
-}
-.result {
-  background:#303b36;padding:14px;
-  border-radius:9px;
-}
-.result small {color:var(--muted)}
-.result strong {
-  display:block;font-size:21px;
-  margin-top:7px;overflow-wrap:anywhere;
-}
-.green {color:var(--green)}
-button {
-  border:0;border-radius:7px;
-  padding:11px 15px;
-  background:var(--green);
-  color:#142018;font-weight:bold;
-  cursor:pointer;
-}
-button.secondary {
-  background:#39443e;color:white;
-}
-.scenario {
-  display:flex;gap:8px;flex-wrap:wrap;
-  margin-bottom:15px;
-}
-table {width:100%;border-collapse:collapse}
-td,th {
-  padding:10px 5px;
-  text-align:right;
-  border-bottom:1px solid var(--border);
-  font-size:13px;
-}
-.table-wrap {
-  width:100%;
-  overflow-x:auto;
-  -webkit-overflow-scrolling:touch;
-}
+:root[data-theme="dark"]{--card:color-mix(in srgb,var(--t) 11%,var(--card0))}
+:root.ready{transition:--t .6s ease,--accent .6s ease,--accent2 .6s ease,--on-accent .6s ease,--band .6s ease,--band-text .6s ease,--hero .6s ease,--bg0 .6s ease,--card0 .6s ease,--soft0 .6s ease,--line0 .6s ease,--text .6s ease,--muted .6s ease,--warn .6s ease}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+.wrap{max-width:1040px;margin:auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:21px;margin:0;letter-spacing:.04em;text-transform:uppercase;border-left:4px solid var(--accent2);padding-left:10px}
+header p{padding-left:14px}
+h2{font-size:16px;margin:0 0 4px;border-left:3px solid var(--accent);padding-left:8px}
+p{margin:0;color:var(--muted);font-size:13px}
 
-.table-wrap table {
-  min-width:520px;
-}
-td:first-child,th:first-child {text-align:left}
-@media(max-width:480px) {
-  .grid {grid-template-columns:1fr}
-  body {padding:12px}
-}
+/* Light/dark slider */
+.theme{position:relative;flex:none;cursor:pointer}
+.theme input{position:absolute;opacity:0}
+.track{display:block;width:52px;height:28px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);color:var(--card);display:grid;place-items:center;transition:transform .2s}
+.knob svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.moon,:root[data-theme="dark"] .sun{display:none}
+:root[data-theme="dark"] .moon{display:block}
+.theme input:checked ~ .knob{transform:translateX(24px)}
+.theme input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+
+.band{background:var(--band);color:var(--band-text);position:relative;z-index:5}
+.band::after{content:"";display:block;height:5px;background:linear-gradient(105deg,var(--accent) 62%,var(--accent2) 62%)}
+.band header{max-width:1040px;margin:auto;padding:18px 16px;flex-wrap:wrap}
+.band p{color:inherit;opacity:.8}
+.picker .dot{border:2px solid var(--band-text)}
+.controls{display:flex;align-items:center;gap:10px;margin-left:auto}
+.picker{position:relative}
+.picker>button,.band .track{background:color-mix(in srgb,var(--band-text) 12%,transparent);border-color:color-mix(in srgb,var(--band-text) 30%,transparent);color:inherit}
+.picker>button{display:flex;align-items:center;gap:8px;border-radius:99px;font-size:12px;height:30px;padding:0 12px}
+.band .knob{background:var(--band-text);color:var(--band)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--accent);border:1px solid #8888}
+.menu{position:absolute;right:0;top:38px;width:190px;padding:6px;display:grid;gap:2px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #0005;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.97);transform-origin:top right;transition:opacity .2s,transform .2s,visibility .2s}
+.menu.open{opacity:1;visibility:visible;transform:none}
+.menu button{display:flex;align-items:center;gap:9px;border-color:transparent;background:none;text-align:left;padding:7px 9px;font-size:13px}
+.menu button:hover{background:var(--soft);border-color:transparent}
+.menu button[aria-pressed="true"]{background:var(--tint)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+label.field{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:13px;color:var(--muted)}
+.box{display:flex;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:0 10px}
+.box{transition:border-color .25s,box-shadow .25s}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
+.box span{color:var(--muted);font-size:13px}
+.box input{flex:1;min-width:0;width:100%;border:0;outline:0;background:none;color:var(--text);font:600 16px inherit;font-family:inherit;padding:10px 6px}
+
+.hero{background:linear-gradient(135deg,var(--hero) 45%,color-mix(in srgb,var(--accent) 45%,var(--hero)));border-color:var(--accent);color:#fff;--muted:#e0dedc}
+.hero .stat{background:#ffffff12}
+.big{font-size:38px;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.stat{background:var(--soft);border-radius:10px;padding:12px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat strong{font-size:20px;overflow-wrap:anywhere}
+
+.line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}
+.line b{text-align:right}
+
+.meter{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin:12px 0 8px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .5s ease}
+
+button{font:600 14px inherit;font-family:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--text);padding:9px 13px;transition:background-color .25s,border-color .25s,color .25s,transform .15s,box-shadow .25s}
+button:active{transform:scale(.96)}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scenarios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.scenarios button{display:flex;flex-direction:column;gap:2px;align-items:center;padding:12px 6px;overflow-wrap:anywhere}
+.scenarios button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.scenarios span{font-size:12px;font-weight:400}
+.scenarios strong{font-size:16px}
+footer{margin-top:20px;text-align:center}
+
+@media(max-width:760px){.layout{grid-template-columns:1fr} .results{order:-1}}
+@media(max-width:420px){.fields{grid-template-columns:1fr} .big{font-size:31px} h1{font-size:17px}}
+.col>*{animation:rise .5s ease both}
+.col>:nth-child(2){animation-delay:.07s}.col>:nth-child(3){animation-delay:.14s}.col>:nth-child(4){animation-delay:.21s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*,:root.ready{transition:none!important;animation:none!important}}
 </style>
 </head>
-
+<!-- This is mostly AI code man, got tired of manual coding -->
 <body>
-<div class="container">
-
-<h1>🏁 Sim Racing Business Planner</h1>
-<p>Revenue projections, rig capacity and investment recovery.</p>
-
-<div class="panel">
-  <h2>1. Business Setup</h2>
-  <div class="grid">
-    <div>
-      <label>30-minute price (PHP)</label>
-      <input id="price30" type="number" value="80" min="0">
-    </div>
-    <div>
-      <label>1-hour price (PHP)</label>
-      <input id="price60" type="number" value="140" min="0">
-    </div>
-    <div>
-      <label>Operating hours/day</label>
-      <input id="hours" type="number" value="8" min="0">
-    </div>
-    <div>
-      <label>Operating days/month</label>
-      <input id="days" type="number" value="25" min="0" max="31">
-    </div>
-    <div>
-      <label>Daily electricity (PHP)</label>
-      <input id="electricity" type="number" value="55" min="0">
-    </div>
-    <div>
-      <label>Other monthly expenses (PHP)</label>
-      <input id="expenses" type="number" value="300" min="0">
-    </div>
-    <div>
-      <label>Initial investment (PHP)</label>
-      <input id="investment" type="number" value="60000" min="0">
-    </div>
+<div class="band">
+<header>
+  <div>
+    <h1>Sim Racing Business Planner</h1>
+    <p>Will your rig pay for itself?</p>
   </div>
+  <div class="controls">
+  <div class="picker">
+    <button type="button" id="themeButton" aria-expanded="false" aria-controls="brands"><i class="dot"></i><span id="themeName">Classic</span> ▾</button>
+    <div class="menu" id="brands" role="group" aria-label="Team colours"></div>
+  </div>
+  <label class="theme" title="Light / dark mode">
+    <input type="checkbox" id="themeToggle" role="switch" aria-label="Dark mode">
+    <span class="track"></span>
+    <span class="knob" aria-hidden="true">
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+      <svg class="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+    </span>
+  </label>
+  </div>
+</header>
 </div>
 
-<div class="panel">
-<h2>2. Expected Daily Activity</h2>
-<p>Estimate the average number of customers and bookings per day.</p>
+<div class="wrap">
 
-  <div class="grid">
-    <div>
-      <label>Visitors per day</label>
-      <input id="visitors" type="number" value="5" min="0">
+
+
+<main class="layout">
+
+<div class="col">
+  <section class="card">
+    <h2>1. A typical day</h2>
+    <p>Average customers and what they book.</p>
+    <div class="fields">
+      <label class="field">Average visitors per day<div class="box"><input id="visitors" type="number" min="0" step="0.1" inputmode="decimal"></div></label>
+      <label class="field">Average 30-minute bookings per day<div class="box"><input id="book30" type="number" min="0" step="0.1" inputmode="decimal"></div></label>
+      <label class="field">Average 1-hour bookings per day<div class="box"><input id="book60" type="number" min="0" step="0.1" inputmode="decimal"></div></label>
     </div>
-    <div>
-      <label>30-minute bookings per day</label>
-      <input id="book30" type="number" value="4" min="0">
+  </section>
+
+  <section class="card">
+    <h2>2. Prices and schedule</h2>
+    <div class="fields">
+      <label class="field">30-minute price<div class="box"><span>₱</span><input id="price30" type="number" min="0" step="any" inputmode="decimal"></div></label>
+      <label class="field">1-hour price<div class="box"><span>₱</span><input id="price60" type="number" min="0" step="any" inputmode="decimal"></div></label>
+      <label class="field">Open hours per day<div class="box"><input id="hours" type="number" min="0" max="24" step="any" inputmode="decimal"><span>hrs</span></div></label>
+      <label class="field">Open days per month<div class="box"><input id="days" type="number" min="0" max="31" inputmode="numeric"><span>days</span></div></label>
     </div>
-    <div>
-      <label>1-hour bookings per day</label>
-      <input id="book60" type="number" value="2" min="0">
+  </section>
+
+  <section class="card">
+    <h2>3. Costs</h2>
+    <div class="fields">
+      <label class="field">Electricity per open day<div class="box"><span>₱</span><input id="electricity" type="number" min="0" step="any" inputmode="decimal"></div></label>
+      <label class="field">Other costs per month<div class="box"><span>₱</span><input id="expenses" type="number" min="0" step="any" inputmode="decimal"></div></label>
+      <label class="field">Total investment, incl. upgrades<div class="box"><span>₱</span><input id="investment" type="number" min="0" step="any" inputmode="decimal"></div></label>
     </div>
-  </div>
+  </section>
+
+  <button id="reset" type="button">Reset everything to defaults</button>
 </div>
 
-<div class="panel">
-<h2>3. Monthly Projection</h2>
-  <div class="grid">
-    <div class="result">
-      <small>Estimated Visitors</small>
-      <strong id="outVisitors">0</strong>
+<div class="col results">
+  <section class="card hero" aria-live="polite">
+    <p>Monthly net profit (before tax and owner pay)</p>
+    <div class="big" id="outProfit"></div>
+    <p id="summary"></p>
+    <div class="pair">
+      <div class="stat"><small>Investment paid back in</small><strong id="outPayback"></strong></div>
+      <div class="stat"><small>Bookings per day to break even</small><strong id="outBreakEven"></strong></div>
     </div>
-    <div class="result">
-      <small>Equivalent Sessions</small>
-      <strong id="outSessions">0</strong>
-    </div>
-    <div class="result">
-      <small>Daily Rig Hours</small>
-      <strong id="outHours">0</strong>
-    </div>
-    <div class="result">
-      <small>Rig Utilization</small>
-      <strong id="outUtil">0%</strong>
-    </div>
-    <div class="result">
-      <small>Daily Gross Revenue</small>
-      <strong id="outDaily">₱0</strong>
-    </div>
-    <div class="result">
-      <small>Monthly Gross Revenue</small>
-      <strong id="outRevenue">₱0</strong>
-    </div>
-    <div class="result">
-      <small>Monthly Expenses</small>
-      <strong id="outExpenses">₱0</strong>
-    </div>
-    <div class="result">
-      <small>Monthly Operating Profit</small>
-      <strong class="green" id="outProfit">₱0</strong>
-    </div>
-  </div>
-<p id="capacity"></p>
+  </section>
+
+  <section class="card">
+    <h2>Monthly breakdown</h2>
+    <div class="line"><span>Gross revenue</span><b id="outRevenue"></b></div>
+    <div class="line"><span>Expenses</span><b id="outExpenses"></b></div>
+    <div class="line"><span>Revenue per open day</span><b id="outDaily"></b></div>
+    <div class="line"><span>Visitors</span><b id="outVisitors"></b></div>
+    <div class="line"><span>30-minute slots sold</span><b id="outSessions"></b></div>
+  </section>
+
+  <section class="card">
+    <h2>How busy is your rig?</h2>
+    <div class="meter"><i id="meter"></i></div>
+    <p id="capacity"></p>
+  </section>
+
+  <section class="card">
+    <h2>What if it's quieter or busier?</h2>
+    <p>Profit per month, keeping your booking mix. Tap one to preview it.</p>
+    <div class="scenarios" id="scenarios"></div>
+    <p id="scenarioNote"></p>
+  </section>
 </div>
 
-<div class="panel">
-  <h2>4. Investment Recovery</h2>
-  <div class="grid">
-    <div class="result">
-      <small>Initial Investment</small>
-      <strong id="outInvestment">₱0</strong>
-    </div>
-    <div class="result">
-      <small>Estimated Payback</small>
-      <strong id="outPayback">N/A</strong>
-    </div>
-  </div>
-<p>Payback is calculated using projected monthly operating profit, excluding taxes, financing and owner compensation.</p>
-</div>
+</main>
 
-
-<div class="panel">
-  <h2>5. Scenario Comparison</h2>
-  <p>Compare different daily customer volumes using your current booking mix.</p>
-  <div class="scenario">
-    <button onclick="scenario(2)">Quiet: 2</button>
-    <button onclick="scenario(5)">Normal: 5</button>
-    <button onclick="scenario(8)">Busy: 8</button>
-    <button class="secondary" onclick="resetVisitors()">Reset</button>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Scenario</th>
-          <th>Visitors/day</th>
-          <th>Revenue/month</th>
-          <th>Profit/month</th>
-        </tr>
-      </thead>
-      <tbody id="scenarioRows"></tbody>
-    </table>
-  </div>
-</div>
-
-<p>Projection tool only. Actual business records should remain in Excel.</p>
-<p>Copyright (c) 2026 Orion John</p>
-
+<footer>
+  <p>Estimates only, not financial advice. Net profit exludes taxes, financing and owner pay.<br>
+  Team colors are fan-inspired. Not affiliated with or endorsed by any team or brand.<br>
+  <p>© 2026 Orion John · Open source under the MIT License</p>
+</footer>
 </div>
 
 <script>
-const ids = [
-"price30","price60","hours","days",
-"electricity","expenses","investment",
-"visitors","book30","book60"
-];
+const defaults = {
+  price30:80, price60:140, hours:8, days:25, 
+  electricity:55, expenses:300, investment:60000,
+  visitors:5, book30:4, book60:2
+};
+const ids = Object.keys(defaults);
+const limits = { hours:24, days:31 };
+const mixIds = ["visitors","book30","book60"];
+const $ = id => document.getElementById(id);
 
-const get = id => Math.max(0,
-  Number(document.getElementById(id).value) || 0
-);
+const round1 = n => Math.round(n * 10) / 10;
+const get = id => {
+  const n = Math.min(limits[id] ?? Infinity, Math.max(0, Number($(id).value) || 0));
+  return mixIds.includes(id) ? round1(n) : n; // daily averages keep one decimal
+};
+const num = (n, d = 1) => n.toLocaleString("en-PH", { maximumFractionDigits:d });
+const money = n => (n < 0 ? "−₱" : "₱") + num(Math.abs(n), 2);
 
-const money = n => "₱" + n.toLocaleString("en-PH",{
-  maximumFractionDigits:2
-});
+/* Numbers glide to their new value */
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function roll(id, value){
+  const el = $(id);
+  cancelAnimationFrame(el.frame);
+  const from = el.value_ ?? value;
+  const start = performance.now();
+  const step = now => {
+    const t = calm.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 450));
+    el.value_ = from + (value - from) * (1 - Math.pow(1 - t, 3));
+    el.textContent = money(t < 1 ? Math.round(el.value_) : value);
+    if (t < 1) el.frame = requestAnimationFrame(step);
+  };
+  step(start);
+}
+
+/* "base" is the day you typed in. Scenarios are worked out from it and never overwrite it. */
+let base = {};
+let preview = null;
+
+function save(){
+  const values = {};
+  ids.forEach(id => values[id] = mixIds.includes(id) ? base[id] : $(id).value);
+  try { localStorage.setItem("srp-values", JSON.stringify(values)); } catch(e) {}
+}
+
+function load(values){
+  ids.forEach(id => $(id).value = values[id] ?? defaults[id]);
+  mixIds.forEach(id => $(id).value = get(id));
+  readBase();
+  preview = null;
+  calculate();
+}
+
+function readBase(){
+  mixIds.forEach(id => base[id] = get(id));
+}
+
+function project(b30, b60){
+  const days = get("days");
+  const daily = b30 * get("price30") + b60 * get("price60");
+  const revenue = daily * days;
+  const expenses = get("electricity") * days + get("expenses");
+  return { days, daily, revenue, expenses, profit: revenue - expenses };
+}
+
+function scaled(visitors){
+  const k = base.visitors > 0 ? visitors / base.visitors : 0;
+  return { b30: round1(base.book30 * k), b60: round1(base.book60 * k) };
+}
 
 function calculate(){
- const p30=get("price30");
- const p60=get("price60");
- const hours=get("hours");
- const days=get("days");
- const electricity=get("electricity");
- const expenses=get("expenses");
- const investment=get("investment");
- const visitors=get("visitors");
- const b30=get("book30");
- const b60=get("book60");
+  const b30 = get("book30"), b60 = get("book60");
+  const r = project(b30, b60);
+  const investment = get("investment");
+  const rigHours = b30 * 0.5 + b60;
+  const available = get("hours");
+  const use = available > 0 ? rigHours / available * 100 : (rigHours > 0 ? Infinity : 0);
 
- const sessionsPerVisitor=b30+(b60*2);
- const rigHoursPerVisitor=(b30*.5)+b60;
-const dailySessions = b30 + (b60 * 2);
-const dailyHours = (b30 * 0.5) + b60;
+  roll("outProfit", r.profit);
+  $("outProfit").style.color = r.profit >= 0 ? "#fff" : "#ff6b72";
+  $("summary").textContent =
+    use > 100 ? "⚠️ Not achievable: this is more bookings than your rig can fit." :
+    r.profit > 0 ? "You're making money at this level of demand." :
+    r.profit < 0 ? "You're losing money at this level of demand." :
+    "You're exactly breaking even.";
 
-const dailyRevenue = (b30 * p30) + (b60 * p60);
-const monthlyRevenue = dailyRevenue * days;
-const monthlyExpenses = (electricity * days) + expenses;
-const profit = monthlyRevenue - monthlyExpenses;
+  $("outPayback").textContent =
+    investment === 0 ? "Nothing to recover" :
+    r.profit > 0 ? num(investment / r.profit) + " months" : "Never at this rate";
 
-const utilization = hours > 0 ? (dailyHours / hours) * 100 : 0;
- const capacity=hours*2;
+  const perBooking = (b30 + b60) > 0 ? r.daily / (b30 + b60) : 0;
+  $("outBreakEven").textContent =
+    r.days > 0 && perBooking > 0 ? num(Math.ceil(r.expenses / r.days / perBooking * 10) / 10) : "N/A";
 
- document.getElementById("outVisitors").textContent=
-  (visitors*days).toLocaleString("en-PH",{maximumFractionDigits:1});
+  roll("outRevenue", r.revenue);
+  roll("outExpenses", r.expenses);
+  roll("outDaily", r.daily);
+  $("outVisitors").textContent = num(get("visitors") * r.days);
+  $("outSessions").textContent = num((b30 + b60 * 2) * r.days);
 
- document.getElementById("outSessions").textContent=
-  (dailySessions*days).toLocaleString("en-PH",{maximumFractionDigits:1});
+  $("meter").style.width = Math.min(100, use) + "%";
+  $("meter").style.background = use > 100 ? "#d92d37" : use > 80 ? "var(--warn)" : "var(--accent)";
+  $("capacity").textContent =
+    num(rigHours, 2) + " of " + num(available, 2) + " rig hours booked per day" +
+    (Number.isFinite(use) ? " (" + num(use) + "%). " : ". ") +
+    (use > 100 ? "Open longer or lower your bookings." :
+     use > 80 ? "Nearly full, so expect waiting at peak times." :
+     "You have room for more customers.");
 
- document.getElementById("outHours").textContent=
-  dailyHours.toFixed(2)+" hrs";
-
- document.getElementById("outUtil").textContent=
-  utilization.toFixed(1)+"%";
-
- document.getElementById("outDaily").textContent=
-  money(dailyRevenue);
-
- document.getElementById("outRevenue").textContent=
-  money(monthlyRevenue);
-
- document.getElementById("outExpenses").textContent=
-  money(monthlyExpenses);
-
- const profitElement=document.getElementById("outProfit");
- profitElement.textContent=money(profit);
- profitElement.style.color=profit>=0?"#9bd6a5":"#ff8888";
-
- document.getElementById("outInvestment").textContent=
-  money(investment);
-
- document.getElementById("outPayback").textContent=
-  profit>0 && investment>0
-   ? (investment/profit).toFixed(1)+" months"
-   : "N/A";
-
- document.getElementById("capacity").textContent=
-  "Daily capacity: "+capacity+" equivalent sessions. "+
-  (utilization>100
-   ? "Warning: projected demand exceeds rig capacity."
-   : "Projected demand is within rig capacity.");
-
- renderScenarios();
+  renderScenarios(available);
+  save();
 }
 
-function scenario(count){
- document.getElementById("visitors").value=count;
- calculate();
-}
-
-function resetVisitors(){
- document.getElementById("visitors").value=5;
- calculate();
-}
-
-
-function renderScenarios(){
- const rows = document.getElementById("scenarioRows");
-
- const days = get("days");
- const baseVisitors = get("visitors");
- const dailyRevenue =
-   (get("book30") * get("price30")) +
-   (get("book60") * get("price60"));
-
- const monthlyExpenses =
-   (get("electricity") * days) + get("expenses");
-
- rows.innerHTML = "";
-
- const scenarios = [
-  { name: "Quiet", visitors: 2 },
-  { name: "Normal", visitors: 5 },
-  { name: "Busy", visitors: 8 }
- ];
-
- scenarios.forEach(item => {
-  // Scale revenue according to visitor volume
-  const scale = baseVisitors > 0
-    ? item.visitors / baseVisitors
-    : 0;
-
-  const revenue = dailyRevenue * scale * days;
-  const profit = revenue - monthlyExpenses;
-
-  const tr = document.createElement("tr");
-
-  const values = [
-   item.name,
-   item.visitors,
-   money(revenue),
-   money(profit)
-  ];
-
-  values.forEach((value, index) => {
-   const td = document.createElement("td");
-   td.textContent = value;
-
-   if(index === 3){
-    td.style.color = profit >= 0
-      ? "#9bd6a5"
-      : "#ff8888";
-   }
-
-   tr.appendChild(td);
+function renderScenarios(available){
+  const box = $("scenarios");
+  if (!box.children.length) {
+    [["Quiet",2],["Normal",5],["Busy",8]].forEach(([name, visitors]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.visitors = visitors;
+      b.dataset.name = name;
+      b.onclick = () => applyScenario(preview === visitors ? null : visitors);
+      box.appendChild(b);
+    });
+  }
+  let over = false;
+  [...box.children].forEach(b => {
+    const v = Number(b.dataset.visitors);
+    const s = scaled(v);
+    const full = s.b30 * 0.5 + s.b60 > available;
+    over = over || full;
+    b.setAttribute("aria-pressed", preview === v);
+    b.innerHTML = "<span>" + b.dataset.name + " · " + v + "/day</span><strong>" +
+      (base.visitors > 0 ? money(Math.round(project(s.b30, s.b60).profit)) + (full ? " ⚠️" : "") : "N/A") +
+      "</strong>";
+    b.disabled = !(base.visitors > 0);
   });
-
-  rows.appendChild(tr);
- });
+  $("scenarioNote").textContent =
+    !(base.visitors > 0) ? "Enter visitors per day to compare scenarios." :
+    preview !== null ? "Previewing " + preview + " visitors. Tap it again to go back to your own numbers." :
+    over ? "⚠️ means more bookings than your rig can fit." : "";
 }
 
-ids.forEach(id=>{
- document.getElementById(id).addEventListener("input",calculate);
+function applyScenario(visitors){
+  preview = visitors;
+  const s = visitors === null ? { b30:base.book30, b60:base.book60 } : scaled(visitors);
+  $("visitors").value = visitors === null ? base.visitors : visitors;
+  $("book30").value = s.b30;
+  $("book60").value = s.b60;
+  calculate();
+}
+
+ids.forEach(id => $(id).addEventListener("input", () => {
+  if (mixIds.includes(id)) { readBase(); preview = null; }
+  calculate();
+}));
+
+/* Tidy extra decimals once the field is left */
+mixIds.forEach(id => $(id).addEventListener("change", () => {
+  if ($(id).value !== "") $(id).value = get(id);
+}));
+
+$("reset").onclick = () => load(defaults);
+
+const toggle = $("themeToggle");
+toggle.checked = document.documentElement.dataset.theme === "dark";
+toggle.onchange = () => {
+  const t = toggle.checked ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("srp-theme", t); } catch(e) {}
+};
+
+/* name: accent, stripe, text on accent, header, header text, profit card, page tint */
+const brands = {
+  "Classic":      ["#c8101c","#8f8b86","#fff",   "#111112","#ffffff","#111112","#77706a"],
+  "Ferrari":      ["#dc0000","#ffd200","#fff",   "#c40000","#ffffff","#4a0306","#e10600"],
+  "McLaren":      ["#ff8000","#47c7fc","#141414","#ff8000","#141414","#232325","#ff8000"],
+  "Mercedes":     ["#00a19b","#c6c9cc","#06201f","#0b0d0e","#ffffff","#0b1a1a","#00b3ac"],
+  "Red Bull":     ["#e30b3c","#ffc906","#fff",   "#0c1a3d","#ffffff","#0c1a3d","#2747b0"],
+  "Aston Martin": ["#00796d","#cedc00","#fff",   "#00483f","#ffffff","#00352f","#00917f"],
+  "BMW M":        ["#0066b1","#e22718","#fff",   "#0b1a33","#ffffff","#0b1a33","#1c7ed6"],
+  "Porsche":      ["#d5001c","#b9975b","#fff",   "#17171a","#ffffff","#17171a","#b9975b"],
+  "Gulf":         ["#f36c21","#f36c21","#1a0d03","#8fd0ee","#0b2540","#123a5c","#4fb3e3"]
+};
+const vars = ["--accent","--accent2","--on-accent","--band","--band-text","--hero","--t"];
+let brand = "Classic";
+
+function setBrand(name){
+  brand = brands[name] ? name : "Classic";
+  vars.forEach((v, i) => document.documentElement.style.setProperty(v, brands[brand][i]));
+  $("themeName").textContent = brand;
+  [...$("brands").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.brand === brand));
+  try { localStorage.setItem("srp-brand", brand); } catch(e) {}
+}
+
+function openMenu(open){
+  $("brands").classList.toggle("open", open);
+  $("themeButton").setAttribute("aria-expanded", open);
+}
+
+function addOption(label, color, onClick, name){
+  const b = document.createElement("button");
+  b.type = "button";
+  if (name) b.dataset.brand = name;
+  const icon = document.createElement("i");
+  if (color) { icon.className = "dot"; icon.style.background = color; }
+  else { icon.textContent = "⟳"; icon.style.cssText = "font-style:normal;width:12px;text-align:center"; }
+  b.append(icon, label);
+  b.onclick = onClick;
+  $("brands").appendChild(b);
+}
+
+Object.entries(brands).forEach(([name, c]) =>
+  addOption(name, c[0], () => { setBrand(name); openMenu(false); }, name));
+addOption("Shuffle", null, () => {
+  const others = Object.keys(brands).filter(n => n !== brand);
+  setBrand(others[Math.floor(Math.random() * others.length)]);
 });
 
-calculate();
+$("themeButton").onclick = () => openMenu(!$("brands").classList.contains("open"));
+document.addEventListener("click", e => { if (!e.target.closest(".picker")) openMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") openMenu(false); });
+
+let savedBrand;
+try { savedBrand = localStorage.getItem("srp-brand"); } catch(e) {}
+setBrand(savedBrand);
+/* Turn color transitions on only after the saved theme is in place */
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem("srp-values")) || {}; } catch(e) {}
+load(saved);
 </script>
 </body>
 </html>
